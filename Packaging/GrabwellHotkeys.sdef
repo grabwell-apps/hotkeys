@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE dictionary SYSTEM "file://localhost/System/Library/DTDs/sdef.dtd">
+<!-- AppleScript and JavaScript for Automation commands (M15, H-A11.53, H-A1.68). Each one is answered by the same code
+     as the command-line tool; "Allow AppleScript and the command line" in Settings turns them all off. -->
+<dictionary title="Grabwell Hotkeys Terminology">
+  <suite name="Standard Suite" code="????" description="Common terms.">
+    <command name="quit" code="aevtquit" description="Quit the application.">
+      <cocoa class="NSQuitCommand"/>
+    </command>
+  </suite>
+  <suite name="Grabwell Hotkeys Suite" code="GwHk" description="Run, switch and list hotkeys; get and set variables.">
+    <command name="run hotkey" code="GwHkRunH" description="Run a hotkey or snippet by its name, abbreviation or id.">
+      <cocoa class="GHRunCommand"/>
+      <direct-parameter type="text" description="The hotkey's name, abbreviation or id."/>
+      <parameter name="with value" code="Valu" type="text" optional="yes" description="Passed to the hotkey as {var:TriggerValue}.">
+        <cocoa key="value"/>
+      </parameter>
+      <result type="text"/>
+    </command>
+    <command name="enable hotkey" code="GwHkEnaH" description="Switch a hotkey on.">
+      <cocoa class="GHEnableCommand"/>
+      <direct-parameter type="text"/>
+      <result type="text"/>
+    </command>
+    <command name="disable hotkey" code="GwHkDisH" description="Switch a hotkey off.">
+      <cocoa class="GHDisableCommand"/>
+      <direct-parameter type="text"/>
+      <result type="text"/>
+    </command>
+    <command name="toggle hotkey" code="GwHkTogH" description="Switch a hotkey on or off.">
+      <cocoa class="GHToggleCommand"/>
+      <direct-parameter type="text"/>
+      <result type="text"/>
+    </command>
+    <command name="edit hotkey" code="GwHkEdiH" description="Open a hotkey in the editor.">
+      <cocoa class="GHEditCommand"/>
+      <direct-parameter type="text"/>
+      <result type="text"/>
+    </command>
+    <command name="fire trigger" code="GwHkTrig" description="Fire a named trigger (a When… trigger of the kind “a named trigger”).">
+      <cocoa class="GHTriggerCommand"/>
+      <direct-parameter type="text"/>
+      <parameter name="with value" code="Valu" type="text" optional="yes">
+        <cocoa key="value"/>
+      </parameter>
+      <result type="text"/>
+    </command>
+    <command name="set variable" code="GwHkSetV" description="Set a macro variable.">
+      <cocoa class="GHSetVariableCommand"/>
+      <direct-parameter type="text" description="The variable's name."/>
+      <parameter name="to" code="To  " type="text" description="The new value.">
+        <cocoa key="to"/>
+      </parameter>
+    </command>
+    <command name="get variable" code="GwHkGetV" description="The value of a macro variable.">
+      <cocoa class="GHGetVariableCommand"/>
+      <direct-parameter type="text"/>
+      <result type="text"/>
+    </command>
+    <command name="list hotkeys" code="GwHkList" description="The names of all hotkeys.">
+      <cocoa class="GHListCommand"/>
+      <result>
+        <type type="text" list="yes"/>
+      </result>
+    </command>
+    <command name="type text" code="GwHkType" description="Type text into the front app.">
+      <cocoa class="GHTypeCommand"/>
+      <direct-parameter type="text"/>
+    </command>
+    <command name="press keys" code="GwHkKeys" description="Press keys, for example &quot;cmd+shift+4&quot;.">
+      <cocoa class="GHKeysCommand"/>
+      <direct-parameter type="text"/>
+    </command>
+    <command name="switch profile" code="GwHkProf" description="Switch to another profile.">
+      <cocoa class="GHProfileCommand"/>
+      <direct-parameter type="text"/>
+      <result type="text"/>
+    </command>
+    <command name="do command" code="GwHkDoCm" description="Any command of the command-line tool, for example &quot;list --detailed&quot;.">
+      <cocoa class="GHDoCommand"/>
+      <direct-parameter type="text"/>
+      <result type="text"/>
+    </command>
+  </suite>
+</dictionary>
