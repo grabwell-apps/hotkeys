@@ -117,7 +117,8 @@ struct ActionPicker: View {
             .listStyle(.sidebar)
         }
         .frame(width: 320, height: 420)
-        .onAppear { focused = true }
+        // A popover ignores focus asked for on its first frame, so ask again a moment later (found on a real Mac).
+        .onAppear { focused = true; DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { focused = true } }
     }
 
     private func row(_ name: String, _ icon: String, _ action: @escaping () -> Void) -> some View {
@@ -514,7 +515,7 @@ struct ActionFields: View {
                 if model.item(id) == nil { Text(L("Choose…")).tag(id) }
             }
         case .fireShortcut(let c):
-            RecorderField(display: c.key == .code(0) && c.mods.isEmpty ? "" : c.display, keepSides: false, hyper: model.doc.settings.hyper,
+            RecorderField(display: c.isBlank ? "" : c.display, keepSides: false, hyper: model.doc.settings.hyper,
                           allowModifierOnly: false, host: nil) { r in if case .combo(let cc) = r { set(.fireShortcut(cc)) } }
                 .frame(width: 180, height: 24)
             Hint(L("Runs the hotkey that uses this shortcut, as if you had pressed it."))
@@ -742,10 +743,10 @@ struct KeySendFields: View {
     private func with(_ body: (inout KeySend) -> Void) { var k = send; body(&k); set(k) }
 
     var body: some View {
-        let keys = send.keys.isEmpty ? [Combo(.code(0), [])] : send.keys
+        let keys = send.keys.isEmpty ? [Combo.blank] : send.keys
         ForEach(Array(keys.enumerated()), id: \.offset) { i, c in
             HStack {
-                RecorderField(display: c.key == .code(0) && c.mods.isEmpty ? "" : c.display, keepSides: false, hyper: HyperSettings(), allowModifierOnly: false, host: nil) { r in
+                RecorderField(display: c.isBlank ? "" : c.display, keepSides: false, hyper: HyperSettings(), allowModifierOnly: false, host: nil) { r in
                     if case .combo(let cc) = r { with { k in if k.keys.isEmpty { k.keys = [cc] } else { k.keys[i] = cc } } }
                 }
                 .frame(minWidth: 140, maxWidth: 200, minHeight: 24)
@@ -757,7 +758,7 @@ struct KeySendFields: View {
             }
         }
         HStack {
-            Button(L("Add a Key")) { with { $0.keys = keys + [Combo(.code(0), [])] } }
+            Button(L("Add a Key")) { with { $0.keys = keys + [Combo.blank] } }
             Spacer()
             Stepper(send.count == 1 ? L("once") : String(format: L("%d times"), send.count), value: Binding(get: { send.count }, set: { v in with { $0.count = v } }), in: 1...50)
                 .fixedSize()

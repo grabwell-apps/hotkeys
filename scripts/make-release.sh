@@ -26,6 +26,9 @@ $APP_NAME $VERSION: installing
    - in Terminal: xattr -dr com.apple.quarantine "/Applications/$APP_NAME.app"
 3. Allow $APP_NAME under System Settings › Privacy & Security › Accessibility when it asks: without it the app can't
    see your shortcuts. The welcome window opens the right page and closes by itself once it's allowed.
+   On a standard (non-admin) account, copying to Applications, "Open Anyway" and the Accessibility switch each ask
+   for an administrator's name and password. Without one, drag the app to Applications inside your home folder
+   (~/Applications) and use the xattr line above with that path; the Accessibility switch still needs an admin.
 4. Updating from an older copy? macOS may keep the old copy's permission: if hotkeys don't work, use
    Settings › Status › Reset Permissions & Restart, then allow it again.
 5. Command line (optional): Settings › App & Updates › Install Command-Line Tool puts ${CLI_NAME:-grabwell-hotkeys} in ~/bin.

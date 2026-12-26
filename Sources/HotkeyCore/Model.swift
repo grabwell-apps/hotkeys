@@ -21,6 +21,11 @@ public struct Combo: Codable, Hashable, Sendable {
         self.init(.code(code), m)
     }
 
+    /// An empty key slot in an editor (Press Keys, Run Whatever a Shortcut Does, shortcut lists). Key code 0 is "A",
+    /// so empty slots use a code no keyboard sends, and a plain "a" stays possible.
+    public static let blank = Combo(.code(0xFFFF))
+    public var isBlank: Bool { key == .code(0xFFFF) && mods.isEmpty }
+
     public var sided: Bool {
         ModKind.allCases.contains { k in k != .fn && mods.has(k) && mods.side(k) != .either }
     }

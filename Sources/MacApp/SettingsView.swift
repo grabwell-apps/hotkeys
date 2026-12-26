@@ -47,26 +47,61 @@ struct SettingsView: View {
         }
     }
 
+    /// The pages in the sidebar, in order, with their icons. Key Remapping has its own window (see below).
+    private static let pages: [(SettingsTab, String)] = [
+        (.general, "gearshape"),
+        (.timing, "timer"),
+        (.hyper, "sparkle"),
+        (.context, "app.connected.to.app.below.fill"),
+        (.cheatSheet, "list.bullet.rectangle"),
+        (.windows, "macwindow"),
+        (.snippets, "text.insert"),
+        (.mouse, "computermouse"),
+        (.trackpad, "hand.point.up.left"),
+        (.keyClick, "keyboard.badge.ellipsis"),
+        (.switchers, "rectangle.stack"),
+        (.automation, "gearshape.2"),
+        (.safety, "shield"),
+        (.app, "arrow.down.app"),
+        (.status, "stethoscope")
+    ]
+
+    /// A sidebar, like System Settings: fifteen tab names didn't fit across the window and were cut off ("Gene…").
     private var tabs: some View {
-        TabView(selection: $nav.tab) {
-            general.tabItem { Label(L("General"), systemImage: "gearshape") }.tag(SettingsTab.general)
-            timing.tabItem { Label(L("Timing"), systemImage: "timer") }.tag(SettingsTab.timing)
-            hyper.tabItem { Label(L("Hyper Key"), systemImage: "sparkle") }.tag(SettingsTab.hyper)
-            ContextSettingsTab(model: model, controller: controller).tabItem { Label(L("Apps & Context"), systemImage: "app.connected.to.app.below.fill") }.tag(SettingsTab.context)
-            CheatSheetSettingsTab(model: model, controller: controller).tabItem { Label(L("Cheat Sheet"), systemImage: "list.bullet.rectangle") }.tag(SettingsTab.cheatSheet)
-            WindowsSettingsTab(model: model, controller: controller).tabItem { Label(L("Windows"), systemImage: "macwindow") }.tag(SettingsTab.windows)
-            SnippetsSettingsTab(model: model, controller: controller).tabItem { Label(L("Snippets"), systemImage: "text.insert") }.tag(SettingsTab.snippets)
-            MouseSettingsTab(model: model, controller: controller).tabItem { Label(L("Mouse"), systemImage: "computermouse") }.tag(SettingsTab.mouse)
-            TrackpadSettingsTab(model: model, controller: controller).tabItem { Label(L("Trackpad"), systemImage: "hand.point.up.left") }.tag(SettingsTab.trackpad)
-            KeyClickSettingsTab(model: model, controller: controller).tabItem { Label(L("Keyboard Clicking"), systemImage: "keyboard.badge.ellipsis") }.tag(SettingsTab.keyClick)
-            SwitcherSettingsTab(model: model, controller: controller).tabItem { Label(L("Switchers"), systemImage: "rectangle.stack") }.tag(SettingsTab.switchers)
-            AutomationSettingsTab(model: model, controller: controller).tabItem { Label(L("Automation"), systemImage: "gearshape.2") }.tag(SettingsTab.automation)
-            safety.tabItem { Label(L("Safety"), systemImage: "shield") }.tag(SettingsTab.safety)
-            AppSettingsTab(model: model, controller: controller).tabItem { Label(L("App & Updates"), systemImage: "arrow.down.app") }.tag(SettingsTab.app)
-            status.tabItem { Label(L("Status"), systemImage: "stethoscope") }.tag(SettingsTab.status)
+        HStack(spacing: 0) {
+            List(selection: Binding(get: { nav.tab }, set: { if let t = $0 { nav.tab = t } })) {
+                ForEach(Self.pages, id: \.0) { page in
+                    Label(L(page.0.title), systemImage: page.1).tag(page.0)
+                }
+            }
+            .listStyle(.sidebar)
+            .frame(width: 180)
+            Divider()
+            page(nav.tab)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .padding(.top, 8)
         .onChange(of: nav.tab) { _, t in if t == .keys { nav.tab = .general; controller.windows.showRemaps() } }
+    }
+
+    @ViewBuilder private func page(_ tab: SettingsTab) -> some View {
+        switch tab {
+        case .general: general
+        case .timing: timing
+        case .hyper: hyper
+        case .context: ContextSettingsTab(model: model, controller: controller)
+        case .cheatSheet: CheatSheetSettingsTab(model: model, controller: controller)
+        case .windows: WindowsSettingsTab(model: model, controller: controller)
+        case .snippets: SnippetsSettingsTab(model: model, controller: controller)
+        case .mouse: MouseSettingsTab(model: model, controller: controller)
+        case .trackpad: TrackpadSettingsTab(model: model, controller: controller)
+        case .keyClick: KeyClickSettingsTab(model: model, controller: controller)
+        case .switchers: SwitcherSettingsTab(model: model, controller: controller)
+        case .automation: AutomationSettingsTab(model: model, controller: controller)
+        case .safety: safety
+        case .app: AppSettingsTab(model: model, controller: controller)
+        case .status: status
+        case .keys: general
+        }
     }
 
     // MARK: General

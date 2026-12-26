@@ -57,6 +57,10 @@ extension SelfTest {
         var ks = KeySend([Combo(code: 0, [.command]), Combo(code: 8, [.command])]); ks.toApp = AppRef(bundleID: "com.apple.TextEdit", name: "TextEdit")
         runActions([.pressKeys(ks)])
         expect("post to 0 ↓⌘A ↑⌘A ↓⌘C ↑⌘C", "key series sent to a chosen app")
+        runActions([.pressKeys(KeySend([Combo(code: 0), .blank]))])
+        expect("post ↓A ↑A", "a plain \"a\" can be pressed; an unset slot is skipped")
+        runActions([.pressKeys(KeySend([.blank]))], name: "No keys")
+        check(failed("No keys chosen"), "only unset slots: nothing is pressed")
         runActions([.modifierKeys([.leftShift], .down), .modifierKeys([.leftShift], .up)])
         expect("post ↓⇧⇧", "shift held"); expect("post ↑⇧", "shift released")
         System.testClipboard = "clip"

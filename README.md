@@ -65,7 +65,9 @@ Free and open source. Part of Grabwell Utilities.
    Hotkeys to Applications. It isn't signed with an Apple Developer ID, so the first time macOS refuses to open it.
    Open it once, then go to System Settings › Privacy & Security and click **Open Anyway**.
 2. **Allow Accessibility.** The welcome window opens the right page in System Settings; turn on Grabwell Hotkeys
-   there. Without it the app can't see your shortcuts.
+   there. Without it the app can't see your shortcuts. On a standard (non-admin) account, macOS asks for an
+   administrator's name and password here, and for Applications and Open Anyway (INSTALL.txt in the dmg has a route
+   without one for the first two).
 3. **Make your first hotkey.** Click +, press the keys in the Shortcut field, and pick what it does. It works at once.
    File › Examples adds ready-made hotkeys you can change.
 4. **Explore** Settings for the Hyper key, window snapping, snippets, the cheat sheet and the rest.

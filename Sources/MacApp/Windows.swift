@@ -68,7 +68,7 @@ final class Windows: NSObject, NSWindowDelegate {
         if tab == .keys { return showRemaps() }
         if let tab { SettingsNav.shared.tab = tab }
         if System.selfTest, let tab { System.record("settings tab \(tab.rawValue)") }
-        show("settings", title: L("Grabwell Hotkeys Settings"), size: NSSize(width: 620, height: 560), min: NSSize(width: 560, height: 380)) {
+        show("settings", title: L("Grabwell Hotkeys Settings"), size: NSSize(width: 800, height: 560), min: NSSize(width: 740, height: 380)) {
             SettingsView(model: controller.model, controller: controller)
         }
     }

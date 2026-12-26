@@ -132,6 +132,13 @@ public enum UpdateCheck {
 /// What changed in each version, shown once after an update (H-A11.41).
 public enum ReleaseNotes {
     public static let all: [(version: String, lines: [String])] = [
+        ("0.1.1", [
+            "Clicking a Shortcut field records keys again.",
+            "Settings has a sidebar, so every page's name shows in full.",
+            "The search box in Add Action… takes typing at once; shortcut options no longer get cut off.",
+            "Press Keys skips empty key slots; scheduled hotkeys follow clock and time-zone changes and wake from sleep.",
+            "Abbreviations forget what was typed after a 5-second pause.",
+        ]),
         ("0.1.0", [
             "Hotkeys for anything: keys, sequences, taps, holds, mouse buttons, trackpad gestures and more.",
             "Key remapping, a Hyper key, tap-hold and layers.",

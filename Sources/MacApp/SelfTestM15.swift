@@ -368,6 +368,25 @@ extension SelfTest {
             check(h.fittingSize.width > 0, "\(name) lays out")
         }
 
+        begin("shortcut field: only a click or Tab starts recording")
+        // Found on a real Mac: a window that opens gives its first focus to the field, which started recording by
+        // itself, and the click meant to start it then stopped it. The window here is never shown.
+        let rwin = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 300, height: 60), styleMask: [.titled], backing: .buffered, defer: true)
+        rwin.isReleasedWhenClosed = false
+        let rec = RecorderView(frame: NSRect(x: 10, y: 10, width: 160, height: 24))
+        rwin.contentView?.addSubview(rec)
+        _ = rwin.makeFirstResponder(rec)
+        check(!rec.isListening, "focus handed over without a click doesn't start recording")
+        if let down = NSEvent.mouseEvent(with: .leftMouseDown, location: NSPoint(x: 20, y: 20), modifierFlags: [], timestamp: 0,
+                                         windowNumber: rwin.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) {
+            rec.mouseDown(with: down)
+            check(rec.isListening, "a click starts recording")
+            rec.mouseDown(with: down)
+            check(!rec.isListening, "a second click stops it")
+        } else { check(false, "mouse event made") }
+        rec.removeFromSuperview()
+        rwin.close()
+
         // Put things back for the tests after this one.
         model.change { d in
             d.items.removeAll { !itemsBefore.contains($0.id) }

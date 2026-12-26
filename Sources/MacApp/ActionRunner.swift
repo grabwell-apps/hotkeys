@@ -319,8 +319,9 @@ final class ActionRunner {
             System.performService(name, text: sel) ? next() : fail(String(format: L("The service “%@” didn't run. Check its name in the Services menu."), name))
 
         // Keys and text
-        case .pressKeys(let k):
-            guard !k.keys.isEmpty, !(k.keys.count == 1 && k.keys[0].key == .code(0) && k.keys[0].mods.isEmpty) else { return fail(L("No keys chosen.")) }
+        case .pressKeys(var k):
+            k.keys.removeAll { $0.isBlank }   // slots added but never recorded
+            guard !k.keys.isEmpty else { return fail(L("No keys chosen.")) }
             var synths: [Synth] = []
             if k.phase == .whileHeld {
                 // Held down until the trigger is released (H-A3.27).
@@ -541,6 +542,7 @@ final class ActionRunner {
             guard model.item(id) != nil else { return fail(L("That hotkey no longer exists.")) }
             runOther?(id); next()
         case .fireShortcut(let c):
+            guard !c.isBlank else { return fail(L("No shortcut chosen.")) }
             fireShortcut?(c); next()
         case .reloadSettings:
             model.reload(); next()

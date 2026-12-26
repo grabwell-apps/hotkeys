@@ -382,7 +382,7 @@ struct ShortcutListRow: View {
             ForEach(Array(list.entries.enumerated()), id: \.offset) { i, e in
                 HStack {
                     TextField(L("What it does"), text: Binding(get: { e.title }, set: { v in set { $0.entries[i].title = v } }))
-                    RecorderField(display: e.combo.key == .code(0) && e.combo.mods.isEmpty ? "" : e.combo.display, keepSides: false, hyper: model.doc.settings.hyper,
+                    RecorderField(display: e.combo.isBlank ? "" : e.combo.display, keepSides: false, hyper: model.doc.settings.hyper,
                                   allowModifierOnly: false, host: controller.host) { r in if case .combo(let c) = r { set { $0.entries[i].combo = c } } }
                         .frame(width: 120, height: 22)
                     TextField(L("Group"), text: Binding(get: { e.group }, set: { v in set { $0.entries[i].group = v } })).frame(width: 90)
@@ -390,7 +390,7 @@ struct ShortcutListRow: View {
                 }
             }
             HStack {
-                Button(L("Add Shortcut")) { set { $0.entries.append(ShortcutList.Entry(title: "", combo: Combo(.code(0), []))) } }
+                Button(L("Add Shortcut")) { set { $0.entries.append(ShortcutList.Entry(title: "", combo: .blank)) } }
                 Button(L("Export…")) { ShortcutListFiles.export(list, model) }
                 Spacer()
                 Button(L("Delete List"), role: .destructive) { model.change { $0.shortcutLists.removeAll { $0.id == list.id } } }

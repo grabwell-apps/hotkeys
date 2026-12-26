@@ -1,5 +1,20 @@
 # Changes
 
+## 0.1.1 (26 December 2026)
+
+Fixes from testing on a real Mac.
+
+- **Recording shortcuts:** clicking a Shortcut field records the keys you press again (in 0.1.0 the click stopped it).
+- **Settings:** a sidebar instead of tabs, so every page's name shows in full.
+- **Add Action…:** the search box takes typing at once.
+- **Shortcut options** (left and right keys, extra modifiers, other layouts) go one under another instead of being
+  cut off.
+- **Press Keys** skips empty key slots and says so when none are chosen; an empty "Run Whatever a Shortcut Does"
+  says so too.
+- **Schedules** are set again after the clock or time zone changes and after the Mac wakes.
+- **Abbreviations** forget what was typed after a 5-second pause, so old letters can't complete one.
+- **Install notes:** what a standard (non-admin) account needs an administrator for, and a way round it.
+
 ## 0.1.0 (24 December 2026)
 
 The first release.

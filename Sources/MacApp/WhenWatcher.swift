@@ -13,6 +13,7 @@ final class WhenWatcher {
     private weak var controller: AppController?
     private var observers: [(NotificationCenter, NSObjectProtocol)] = []
     private var timers: [Timer] = []
+    private var scheduleTimers: [Timer] = []
     private var watching: Set<WhenKind> = []
     private var folderSources: [DispatchSourceFileSystemObject] = []
     private var usbPorts: [IONotificationPortRef] = []
@@ -133,7 +134,15 @@ final class WhenWatcher {
             every(10) { [weak self] in self?.checkWiFi() }
         }
         if watching.contains(.idle) { every(15) { [weak self] in self?.checkIdle() } }
-        if watching.contains(.schedule) { for t in all where t.kind == .schedule { arm(t.schedule) } }
+        if watching.contains(.schedule) {
+            armSchedules()
+            // Timers count elapsed time, so a clock or time-zone change, or a long sleep, would leave them off: work
+            // the next times out again (H-A12.79, H-A12.56).
+            for name in [Notification.Name.NSSystemClockDidChange, .NSSystemTimeZoneDidChange] {
+                on(NotificationCenter.default, name) { [weak self] _ in self?.armSchedules() }
+            }
+            on(ws, NSWorkspace.didWakeNotification) { [weak self] _ in self?.armSchedules() }
+        }
         if watching.contains(.fileChanged) { for t in all where t.kind == .fileChanged && !t.match.value.isEmpty { watchFolder(t.match.value, settle: t.settle) } }
         if needClipboard {
             clipCount = NSPasteboard.general.changeCount
@@ -154,6 +163,7 @@ final class WhenWatcher {
         for (c, o) in observers { c.removeObserver(o) }
         observers = []
         timers.forEach { $0.invalidate() }; timers = []
+        scheduleTimers.forEach { $0.invalidate() }; scheduleTimers = []
         folderSources.forEach { $0.cancel() }; folderSources = []
         usbIterators.forEach { IOObjectRelease($0) }; usbIterators = []
         usbPorts.forEach { IONotificationPortDestroy($0) }; usbPorts = []
@@ -311,6 +321,11 @@ final class WhenWatcher {
         }
     }
 
+    private func armSchedules() {
+        scheduleTimers.forEach { $0.invalidate() }; scheduleTimers = []
+        for t in triggers() where t.kind == .schedule { arm(t.schedule) }
+    }
+
     private func arm(_ s: Schedule) {
         guard let next = s.next(after: Date()) else { return }
         let t = Timer(fire: next, interval: 0, repeats: false) { [weak self] _ in
@@ -319,7 +334,7 @@ final class WhenWatcher {
             self.arm(s)
         }
         RunLoop.main.add(t, forMode: .common)
-        timers.append(t)
+        scheduleTimers.append(t)
     }
 
     private func watchFolder(_ raw: String, settle: Bool) {

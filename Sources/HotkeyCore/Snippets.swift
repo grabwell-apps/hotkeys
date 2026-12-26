@@ -720,6 +720,8 @@ struct SnippetState {
     var buffer: [Typed] = []
     var swallowUp: Set<UInt16> = []
     var lastTyping: TimeInterval = -1000
+    /// Seconds without typing after which the typed text is forgotten (H-A12.36).
+    static let forgetAfter: TimeInterval = 5
     // Chords.
     var chordDown: [UInt16: (ch: Character, time: TimeInterval)] = [:]
     var chordPressed: [(code: UInt16, ch: Character, time: TimeInterval)] = []
@@ -807,6 +809,9 @@ extension Engine {
         let idleBefore = e.time - snip.lastTyping
         snip.lastTyping = e.time
         chordDown(code, ch, e.time, idleBefore: idleBefore)
+        // Text typed before a long pause is forgotten, so an abbreviation can't be finished minutes later by accident
+        // (H-A12.36).
+        if idleBefore > SnippetState.forgetAfter { snip.buffer = [] }
         snip.buffer.append(.init(ch: ch, reached: true))
         if snip.buffer.count > 120 { snip.buffer.removeFirst(snip.buffer.count - 120) }
         if var f = match(trigger: ch) {

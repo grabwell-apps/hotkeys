@@ -23,7 +23,7 @@ enum CheatSheetSources {
         out += CuratedShortcuts.entries(for: bundle).filter { c in !out.contains { $0.keys == c.keys } }
         if s.showUserLists {
             for l in doc.shortcutLists where l.app == nil || l.app?.bundleID == bundle {
-                for e in l.entries where !e.title.isEmpty {
+                for e in l.entries where !e.title.isEmpty && !e.combo.isBlank {
                     out.append(ShortcutEntry(title: e.title, keys: e.combo.display, mods: e.combo.mods, group: e.group.isEmpty ? l.name : e.group,
                                              source: .userList, bundleID: l.app?.bundleID))
                 }

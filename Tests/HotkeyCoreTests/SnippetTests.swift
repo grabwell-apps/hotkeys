@@ -75,6 +75,14 @@ final class SnippetTests: XCTestCase {
         XCTAssertTrue(held[held.count - 2].pass)
     }
 
+    func testLongPauseForgetsWhatWasTyped() {
+        let id = snippet("btw", "by the way"); reload()
+        type(" b"); t += 6
+        XCTAssertTrue(type("tw").isEmpty, "after a pause over 5 s the earlier letters are forgotten (H-A12.36)")
+        type(" b"); t += 2
+        XCTAssertEqual(items(type("tw").last), [id], "a short pause keeps them")
+    }
+
     func testAfterEndingAndKeepTheEnding() {
         snippet("addr", "1 Main St") { $0.options.expandWhen = .afterEnding }
         reload()

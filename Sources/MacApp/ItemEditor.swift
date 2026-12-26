@@ -289,24 +289,10 @@ struct TriggerRow: View {
                     .buttonStyle(.borderless).help(L("Remove this trigger"))
             }
             fireDetails
-            HStack {
-                Toggle(L("Left and right keys differ"), isOn: Binding(get: { sided }, set: { v in setSided(v) }))
-                    .toggleStyle(.checkbox).font(.caption)
-                    .help(L("On: Right ⌘ and Left ⌘ count as different keys. Turn on, then record again."))
-                if case .hotkey(let c) = trigger.kind, c.mods.kinds.count > 0 {
-                    Toggle(L("Extra modifiers allowed"), isOn: Binding(get: { c.loose }, set: { v in edit { t in if case .hotkey(var cc) = t.kind { cc.loose = v; t.kind = .hotkey(cc) } } }))
-                        .toggleStyle(.checkbox).font(.caption)
-                        .help(L("On: ⌘K also fires while ⇧ or ⌥ is held"))
-                }
-                // Follow the character, not the key position, when the layout changes (H-A1.15, H-A2.48).
-                if case .hotkey(let c) = trigger.kind, let code = c.key.code, let ch = KeyLayout.character(code), ch.count == 1,
-                   ch.rangeOfCharacter(from: .letters.union(.decimalDigits).union(.punctuationCharacters).union(.symbols)) != nil {
-                    Toggle(String(format: L("Follow “%@” in other layouts"), c.character ?? ch), isOn: Binding(get: { c.character != nil }, set: { v in
-                        edit { t in if case .hotkey(var cc) = t.kind { cc.character = v ? ch : nil; t.kind = .hotkey(cc) } }
-                    }))
-                    .toggleStyle(.checkbox).font(.caption)
-                    .help(L("On: the hotkey follows the character when you switch keyboard layout (for example Z on a German keyboard). Off: it stays on the same physical key."))
-                }
+            // Side by side when they fit, one under another when the editor is narrow, so no label is cut off.
+            ViewThatFits(in: .horizontal) {
+                HStack { optionToggles }
+                VStack(alignment: .leading, spacing: 4) { optionToggles }
             }
             ForEach(warnings, id: \.self) { w in
                 Label(w.text, systemImage: w.error ? "xmark.octagon.fill" : "exclamationmark.triangle.fill")
@@ -371,6 +357,26 @@ struct TriggerRow: View {
             }
             .labelsHidden().fixedSize()
         default: EmptyView()
+        }
+    }
+
+    @ViewBuilder private var optionToggles: some View {
+        Toggle(L("Left and right keys differ"), isOn: Binding(get: { sided }, set: { v in setSided(v) }))
+            .toggleStyle(.checkbox).font(.caption)
+            .help(L("On: Right ⌘ and Left ⌘ count as different keys. Turn on, then record again."))
+        if case .hotkey(let c) = trigger.kind, c.mods.kinds.count > 0 {
+            Toggle(L("Extra modifiers allowed"), isOn: Binding(get: { c.loose }, set: { v in edit { t in if case .hotkey(var cc) = t.kind { cc.loose = v; t.kind = .hotkey(cc) } } }))
+                .toggleStyle(.checkbox).font(.caption)
+                .help(L("On: ⌘K also fires while ⇧ or ⌥ is held"))
+        }
+        // Follow the character, not the key position, when the layout changes (H-A1.15, H-A2.48).
+        if case .hotkey(let c) = trigger.kind, let code = c.key.code, let ch = KeyLayout.character(code), ch.count == 1,
+           ch.rangeOfCharacter(from: .letters.union(.decimalDigits).union(.punctuationCharacters).union(.symbols)) != nil {
+            Toggle(String(format: L("Follow “%@” in other layouts"), c.character ?? ch), isOn: Binding(get: { c.character != nil }, set: { v in
+                edit { t in if case .hotkey(var cc) = t.kind { cc.character = v ? ch : nil; t.kind = .hotkey(cc) } }
+            }))
+            .toggleStyle(.checkbox).font(.caption)
+            .help(L("On: the hotkey follows the character when you switch keyboard layout (for example Z on a German keyboard). Off: it stays on the same physical key."))
         }
     }
 
@@ -518,14 +524,22 @@ final class RecorderView: NSView {
     private var listening = false { didSet { needsDisplay = true; host?.engine.recording = listening; if !listening { preview = [] } } }
     private var preview: Mods = []
     private var mediaMonitor: Any?
+    private var clickPending = false
+    var isListening: Bool { listening }
 
     override var acceptsFirstResponder: Bool { true }
     override var intrinsicContentSize: NSSize { NSSize(width: 160, height: 24) }
 
     override func mouseDown(with event: NSEvent) {
-        if listening { window?.makeFirstResponder(nil) } else { window?.makeFirstResponder(self) }
+        if listening { window?.makeFirstResponder(nil) }
+        else { clickPending = true; window?.makeFirstResponder(self); clickPending = false }
     }
     override func becomeFirstResponder() -> Bool {
+        // Only a click or Tab starts listening. A window that opens hands its first focus to the first view that
+        // accepts it, which silently started a recorder, and the click meant to start it then stopped it.
+        let e = NSApp.currentEvent
+        let byTab = e?.type == .keyDown && e?.keyCode == 48
+        guard clickPending || byTab else { return false }
         listening = true; logic.reset()
         // Media keys don't arrive as key presses: watch them separately while listening.
         mediaMonitor = NSEvent.addLocalMonitorForEvents(matching: .systemDefined) { [weak self] e in
@@ -607,3 +621,4 @@ enum TriggerTools {
         model.add(.info, String(format: L("Turned off the same shortcut in “%@”."), other.name))
     }
 }
+

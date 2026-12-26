@@ -935,7 +935,7 @@ public enum ActionCatalog {
         add("Control", "Hotkeys On/Off", "power", .hotkeysOnOff(.toggle, seconds: 0), "pause disable")
         add("Control", "Turn a Hotkey or Group On/Off", "switch.2", .setEnabled(target: UUID(), group: false, .toggle), "enable disable")
         add("Control", "Run Another Hotkey", "arrow.triangle.turn.up.right.diamond", .runItem(UUID()), "call")
-        add("Control", "Run Whatever a Shortcut Does", "arrow.uturn.right", .fireShortcut(Combo(.code(0), [])), "trigger")
+        add("Control", "Run Whatever a Shortcut Does", "arrow.uturn.right", .fireShortcut(.blank), "trigger")
         add("Control", "Reload Settings", "arrow.clockwise", .reloadSettings, "config file")
         return e
     }()
